@@ -32,7 +32,7 @@ test('an interface per class, the class map, the field facts and the mutation in
   const code = generate(description);
   assert.deepEqual(syntaxErrors(code), []);
   assert.match(code, /schema 0123456789ab\./);
-  assert.match(code, /import type \* as Exp from '@exponentialcms\/datatypes';/);
+  assert.match(code, /import type \* as Exp from "@exponentialcms\/datatypes";/);
   assert.match(code, /export const SCHEMA_HASH = "0123456789ab";/);
   assert.match(code, /export const LANGUAGES = \["eng-GB","ger-DE"\] as const;/);
   assert.match(code, /export interface folder extends Exp\.ContentBase \{\n {2}__typename\?: "folder";\n {2}classIdentifier: "folder";/);
@@ -63,7 +63,7 @@ test('the summary of exp:graphql:schema is read too', async () => {
   assert.deepEqual(syntaxErrors(code), []);
   assert.match(code, /export interface ImageContent extends Exp\.ContentBase/);
   assert.match(code, / {2}nameField: string \| null;/, 'without graphqlType a field is its text');
-  assert.match(code, /from '\.\/datatypes\.js'/);
+  assert.match(code, /from "\.\/datatypes\.js"/);
 });
 
 test('fetchDescription asks the site with the key and the siteaccess', async () => {
@@ -133,4 +133,22 @@ test('the generated module type-checks and narrows by class', async () => {
   const code = generate(normalizeDescription(await fixture('content-classes.json')), { datatypesModule: './datatypes' });
   assert.deepEqual(typeErrors(code), []);
   assert.notDeepEqual(typeErrors(code + "\nexport const wrong: number = 'x';\n"), [], 'the check finds errors');
+});
+
+test('names that clash or are taken stay valid, and server values stay in their comment', () => {
+  const code = generate({
+    classes: [
+      { identifier: 'a', typeName: 'my-type', fields: [] },
+      { identifier: 'b', typeName: 'my-type', fields: [] },
+      { identifier: 'c', typeName: 'Exp', fields: [] },
+      { identifier: 'd', typeName: 'FieldInputsByClass', fields: [] },
+    ],
+    siteaccess: 'site\nexport const pwn = 1;',
+  });
+  assert.deepEqual(syntaxErrors(code), []);
+  assert.match(code, /export interface Content_my_type extends/);
+  assert.match(code, /export interface Content_my_type_2 extends/);
+  assert.match(code, /export interface Content_Exp extends/);
+  assert.match(code, /export interface Content_FieldInputsByClass extends/);
+  assert.doesNotMatch(code, /^export const pwn/m);
 });

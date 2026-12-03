@@ -36,6 +36,10 @@ async function main(): Promise<number> {
     },
     strict: true,
   });
+  if (values.check && !values.out) {
+    process.stderr.write('--check needs --out (the file to compare)\n');
+    return 2;
+  }
   if (values.help || (!values.url && !values.input)) {
     process.stdout.write(`${usage}\n`);
     return values.help ? 0 : 2;
