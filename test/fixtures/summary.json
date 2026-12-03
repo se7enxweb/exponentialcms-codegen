@@ -1,0 +1,12 @@
+{
+  "schema": "exp-graphql-schema-summary/1",
+  "schemaHash": "fedcba987654",
+  "naming": "pascal",
+  "extensions": [],
+  "classes": [
+    { "identifier": "image", "type": "ImageContent", "fields": [
+      { "attribute": "name", "field": "nameField", "datatype": "ezstring", "mapped": true },
+      { "attribute": "image", "field": "image", "datatype": "ezimage", "mapped": true }
+    ] }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "data": {
+    "siteaccess": { "name": "site", "languages": ["eng-GB", "ger-DE"], "schemaHash": "0123456789ab" },
+    "contentClasses": [
+      {
+        "identifier": "folder", "typeName": "folder", "name": "Folder", "description": "", "container": true,
+        "fields": [
+          { "identifier": "name", "fieldName": "name_field", "name": "Name", "description": "", "datatype": "ezstring", "graphqlType": "String", "mapped": true, "required": true, "translatable": true, "searchable": true, "options": [] },
+          { "identifier": "short_description", "fieldName": "short_description", "name": "Summary", "description": "", "datatype": "ezxmltext", "graphqlType": "RichText", "mapped": true, "required": false, "translatable": true, "searchable": true, "options": [] }
+        ]
+      },
+      {
+        "identifier": "ng_article", "typeName": "ng_article", "name": "Article", "description": "A news article */ with a comment end", "container": false,
+        "fields": [
+          { "identifier": "title", "fieldName": "title", "name": "Title", "description": "", "datatype": "ezstring", "graphqlType": "String", "mapped": true, "required": true, "translatable": true, "searchable": true, "options": [] },
+          { "identifier": "image", "fieldName": "image", "name": "Image", "description": "", "datatype": "ezimage", "graphqlType": "Image", "mapped": true, "required": false, "translatable": true, "searchable": false, "options": [] },
+          { "identifier": "rating", "fieldName": "rating", "name": "Rating", "description": "", "datatype": "ezinteger", "graphqlType": "Int", "mapped": true, "required": false, "translatable": false, "searchable": true, "options": [] },
+          { "identifier": "kind", "fieldName": "kind", "name": "Kind", "description": "", "datatype": "ezselection", "graphqlType": "[SelectionOption!]!", "mapped": true, "required": false, "translatable": true, "searchable": true, "options": [{ "id": 1, "name": "News" }, { "id": 2, "name": "Opinion" }] },
+          { "identifier": "related", "fieldName": "related", "name": "Related", "description": "", "datatype": "ezobjectrelationlist", "graphqlType": "[Content!]!", "mapped": true, "required": false, "translatable": true, "searchable": true, "options": [] },
+          { "identifier": "tags", "fieldName": "tags", "name": "Tags", "description": "", "datatype": "eztags", "graphqlType": "[Tag!]!", "mapped": true, "required": false, "translatable": true, "searchable": true, "options": [] },
+          { "identifier": "custom", "fieldName": "custom", "name": "Custom", "description": "", "datatype": "mycustomtype", "graphqlType": "String", "mapped": false, "required": false, "translatable": true, "searchable": false, "options": [] },
+          { "identifier": "layout", "fieldName": "layout", "name": "Layout", "description": "", "datatype": "exlayout", "graphqlType": "Layout", "mapped": true, "required": false, "translatable": true, "searchable": false, "options": [] }
+        ]
+      },
+      {
+        "identifier": "class", "typeName": "class", "name": "A class named class", "fields": []
+      }
+    ]
+  }
+}
