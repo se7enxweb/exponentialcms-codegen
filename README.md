@@ -1,11 +1,15 @@
 # @exponentialcms/codegen
 
+[![CI](https://github.com/se7enxweb/exponentialcms-codegen/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-codegen/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
+
 Generates TypeScript from the contract an [Exponential](https://github.com/se7enxweb/exponential) siteaccess serves:
 its OpenAPI 3.1 document, its GraphQL schema (SDL), or the `contentClasses` of its GraphQL API. The server owns the
 contract; this package never defines a content shape itself. From `contentClasses`: one interface per class, the union and map of classes, a type guard, the facts of
 every field, and the typed field inputs of mutations. A command and a library, no runtime dependencies.
 
 > Status: 1.0.0, not published to npm yet (see [installation](docs/installation.md)).
+
+> New here? The [5-minute Hello World](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md) runs Exponential 6 in a container and puts a typed query on a page.
 
 ## 30-second quick start
 
@@ -103,5 +107,7 @@ See [docs/maintainers.md](docs/maintainers.md).
 
 ## License
 
-GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
-See [LICENSE](LICENSE).
+Available under the GNU General Public License v2.0 or later, the GNU Lesser General Public License v2.1
+or later, or the MIT License, at your choice: `(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`.
+Copyright (c) 2026 7x (se7enx.com); Copyright (C) Exponential Foundation and 7x. See [LICENSE](LICENSE), [LICENSE-GPL-2.0-or-later](LICENSE-GPL-2.0-or-later),
+[LICENSE-LGPL-2.1-or-later](LICENSE-LGPL-2.1-or-later) and [LICENSE-MIT](LICENSE-MIT).

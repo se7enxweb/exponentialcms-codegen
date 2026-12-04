@@ -48,4 +48,4 @@ Only if their schemas are identical; otherwise one per siteaccess.
 See [maintainers.md](maintainers.md#adding-a-value-type-or-a-datatype).
 
 **Is it free?**
-Yes: GNU GPL v2.0 or later.
+Yes: GNU GPL v2.0 or later, GNU LGPL v2.1 or later, or MIT, at your choice (see [LICENSE](../LICENSE)).
