@@ -46,6 +46,31 @@ npx exponential-codegen --openapi openapi.json --out src/exponential.ts --check 
 The generated client warns through `onSchemaDrift` when the server's `X-Exponential-Schema` differs from the
 `SCHEMA_HASH` it was generated from. See the kernel's guide `doc/eng-us/headless/rest-and-openapi.md`.
 
+### Feature sets: every method, request bodies, a module per set
+
+The operations the kernel's feature sets add to the contract (health, services, ... see the kernel's guide
+`doc/eng-us/headless/feature-sets.md`) become methods of the same client, whatever their HTTP method: a write
+(`POST`, `PUT`, `PATCH`, `DELETE`) takes the properties of its JSON body as named parameters next to its path
+parameters, and sends only those as the body. A list in a query parameter is sent comma separated.
+
+```bash
+# index.ts (everything) and one module per feature set: health.ts, services.ts ...
+npx exponential-codegen --openapi exponential-operations.openapi.json --split-by-set --out src/api
+```
+
+Each module exports `create<Set>Api()` (`createHealthApi()` in `health.ts`) with only the methods of its set. The
+library does the same:
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import { generateSplitBySet, type OpenApiDocument } from '@exponentialcms/codegen';
+
+const document = JSON.parse(await readFile('exponential-operations.openapi.json', 'utf8')) as OpenApiDocument;
+for (const [name, code] of Object.entries(generateSplitBySet(document))) {
+  await writeFile(`src/api/${name}`, code);
+}
+```
+
 ## Features
 
 - **An interface per content class**, named and typed as the siteaccess's schema (naming styles `identifier`,
