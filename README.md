@@ -1,7 +1,8 @@
 # @exponentialcms/codegen
 
-Generates TypeScript types for the content classes of an [Exponential](https://github.com/se7enxweb/exponential)
-siteaccess from its GraphQL API: one interface per class, the union and map of classes, a type guard, the facts of
+Generates TypeScript from the contract an [Exponential](https://github.com/se7enxweb/exponential) siteaccess serves:
+its OpenAPI 3.1 document, its GraphQL schema (SDL), or the `contentClasses` of its GraphQL API. The server owns the
+contract; this package never defines a content shape itself. From `contentClasses`: one interface per class, the union and map of classes, a type guard, the facts of
 every field, and the typed field inputs of mutations. A command and a library, no runtime dependencies.
 
 > Status: 1.0.0, not published to npm yet (see [installation](docs/installation.md)).
@@ -26,6 +27,24 @@ const input: FieldInputsByClass['ng_article'] = { title: 'Hello' };  // what cre
 ```
 
 No site at hand? `npm run build && npm run examples` runs 11 examples against a mock site.
+
+## From the server's contract: OpenAPI 3.1 or GraphQL SDL
+
+Exponential 6.0.15 serves both formats, generated from its content classes with a hash
+(`/api/openapi.json`, `/api/graphql/schema.graphql`). Generate a self-contained module, no runtime dependency:
+
+```bash
+# types for every class and value type, the Content union, and a typed REST client (createContentApi)
+EXPONENTIAL_API_KEY=expk_... npx exponential-codegen --openapi https://www.example.com/api/openapi.json --out src/exponential.ts
+# types and typed GraphQL documents per class (<type>ByNode, <type>ByContentId) for client.request()
+EXPONENTIAL_API_KEY=expk_... npx exponential-codegen --sdl https://www.example.com/api/graphql/schema.graphql --out src/exponential-graphql.ts
+# from files the server exported (./console exp:api:openapi:export, exp:graphql:schema:export)
+npx exponential-codegen --openapi openapi.json --out src/exponential.ts
+npx exponential-codegen --openapi openapi.json --out src/exponential.ts --check   # CI: exit 1 when stale
+```
+
+The generated client warns through `onSchemaDrift` when the server's `X-Exponential-Schema` differs from the
+`SCHEMA_HASH` it was generated from. See the kernel's guide `doc/eng-us/headless/rest-and-openapi.md`.
 
 ## Features
 

@@ -2,6 +2,13 @@
 
 ## 1.0.0 (not released yet)
 
+- Added: `--openapi <url|file>` and `generateFromOpenApi()`: a self-contained module from the OpenAPI 3.1 document an
+  Exponential site serves (`/api/openapi.json`): every component schema as a type, the `Content` union, the class map,
+  and a typed REST client (`createContentApi`, one method per operation, problem errors, schema drift callback);
+  `--types-only` for the value types alone.
+- Added: `--sdl <url|file>`, `generateFromSdl()` and `parseSdl()`: types and typed GraphQL documents per class from the
+  GraphQL schema (`/api/graphql/schema.graphql`), without a GraphQL library; the hash from `X-GraphQL-Schema` or the
+  `.sha` file of `exp:graphql:schema:export`.
 - Updated: The package builds itself when it is installed from its GitHub repository (`prepare`), checked in CI by
   installing it as a git dependency (`npm run test:install`).
 - Updated: documentation: guides (getting started, installation, configuration of every flag and option,
