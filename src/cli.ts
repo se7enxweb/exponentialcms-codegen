@@ -8,11 +8,11 @@
  *   exponential-codegen --input summary.json --out src/exponential.ts      # exp:graphql:schema --format=summary
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fetchDescription } from './fetch.js';
 import { generate, normalizeDescription, type SchemaDescription } from './generate.js';
-import { generateFromOpenApi, type OpenApiDocument } from './openapi.js';
+import { generateFromOpenApi, generateSplitBySet, type OpenApiDocument } from './openapi.js';
 import { generateFromSdl } from './sdl.js';
 
 const usage = `Usage: exponential-codegen (--openapi <url|file> | --sdl <url|file> | --url <site> | --input <file.json>) [options]
@@ -20,6 +20,8 @@ const usage = `Usage: exponential-codegen (--openapi <url|file> | --sdl <url|fil
   --openapi <url|file>     the OpenAPI document (/api/openapi.json, or exp:api:openapi:export): types and a typed REST client
   --sdl <url|file>         the GraphQL schema (/api/graphql/schema.graphql, or exp:graphql:schema:export): types and typed queries
   --types-only             with --openapi: only the types, no client
+  --split-by-set           with --openapi: --out is a directory; index.ts (everything) and one module per feature
+                           set (health.ts, services.ts ...) with a client of that set only
   --url <site>             the site or its /api/graphql end point
   --siteaccess <name>      the siteaccess to read (header X-Siteaccess)
   --api-key-env <name>     the environment variable holding an API key with graphql:read (default EXPONENTIAL_API_KEY)
@@ -35,6 +37,7 @@ async function main(): Promise<number> {
       openapi: { type: 'string' },
       sdl: { type: 'string' },
       'types-only': { type: 'boolean', default: false },
+      'split-by-set': { type: 'boolean', default: false },
       url: { type: 'string' },
       siteaccess: { type: 'string' },
       'api-key-env': { type: 'string', default: 'EXPONENTIAL_API_KEY' },
@@ -67,8 +70,20 @@ async function main(): Promise<number> {
       } catch {
         throw new Error(`${source} is not JSON`);
       }
-      code = generateFromOpenApi(document, { source: displaySource(source), typesOnly: values['types-only'] });
       hash = String(document.info?.['x-exponential-schema-hash'] ?? 'unknown');
+      if (values['split-by-set']) {
+        if (!values.out) {
+          process.stderr.write('--split-by-set needs --out (a directory)\n');
+          return 2;
+        }
+        const files = generateSplitBySet(document, { source: displaySource(source), typesOnly: values['types-only'] });
+        let status = 0;
+        for (const [name, text] of Object.entries(files)) {
+          status = Math.max(status, await writeOut(text, hash, join(values.out, name), values.check));
+        }
+        return status;
+      }
+      code = generateFromOpenApi(document, { source: displaySource(source), typesOnly: values['types-only'] });
     } else {
       hash = read.hash ?? 'unknown';
       code = generateFromSdl(read.text, { ...(read.hash ? { schemaHash: read.hash } : {}), source: displaySource(source) });
