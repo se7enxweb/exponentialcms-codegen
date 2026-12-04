@@ -200,8 +200,11 @@ export function schemaType(schema: JsonSchema | undefined, indent = ''): string 
   }
   const out = types.map((type) => {
     switch (type) {
-      case 'string':
-        return schema.enum ? schema.enum.map((v) => JSON.stringify(v)).join(' | ') : 'string';
+      case 'string': {
+        // a null in the enum comes from the type null
+        const values = schema.enum?.filter((v) => v !== null);
+        return values && values.length ? values.map((v) => JSON.stringify(v)).join(' | ') : 'string';
+      }
       case 'integer':
       case 'number':
         return schema.enum ? schema.enum.map((v) => JSON.stringify(v)).join(' | ') : 'number';

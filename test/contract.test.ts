@@ -31,6 +31,7 @@ test('JSON Schemas of OpenAPI 3.1 become TypeScript types', () => {
   assert.equal(schemaType({ type: 'array', items: { $ref: '#/components/schemas/Image' } }), 'Image[]');
   assert.equal(schemaType({ oneOf: [{ $ref: '#/components/schemas/RichText' }, { type: 'null' }] }), 'RichText | null');
   assert.equal(schemaType({ type: 'string', enum: ['article'] }), '"article"');
+  assert.equal(schemaType({ type: ['string', 'null'], enum: ['internal', 'external', null] }), '"internal" | "external" | null');
   assert.equal(schemaType({ type: 'object', additionalProperties: true }), 'Record<string, unknown>');
   assert.equal(schemaType({ type: 'array', items: { type: ['string', 'null'] } }), '(string | null)[]');
   assert.equal(componentTypeName('Record'), 'Record_', 'a global name is not shadowed');
