@@ -4,7 +4,7 @@ Generates TypeScript types for the content classes of an [Exponential](https://g
 siteaccess from its GraphQL API: one interface per class (its type in the schema), the map of classes, the facts of
 each field, and the typed field inputs of mutations.
 
-> Status: 0.1.0, not published yet.
+> Status: 1.0.0, not published yet.
 
 ## Use
 

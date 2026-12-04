@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 1.0.0 (not released yet)
 
 - Added: `exponential-codegen` and `generate()`: an interface per content class, `AnyContent`, `ContentByClass`,
   `isClass()`, `CLASS_FIELDS`, `FieldInputsByClass`, `SCHEMA_HASH`, `LANGUAGES`, from the root query
