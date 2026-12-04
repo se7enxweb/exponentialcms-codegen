@@ -26,14 +26,18 @@ The package has **no runtime dependencies**.
 
 ### Before the first npm release
 
-Install from the GitHub repository. Unlike `@exponentialcms/client`, this package has no `prepare` script, so a git
-install does not build `dist/`: clone, build and link instead, or wait for the release.
+Install from the GitHub repository. The package builds itself on install (its `prepare` script runs `npm run build`,
+as npm does for every git dependency), so the library and the `exponential-codegen` command work at once:
 
 ```bash
-git clone https://github.com/se7enxweb/exponentialcms-codegen.git
-cd exponentialcms-codegen && npm ci && npm run build && npm link
-cd ../your-project && npm link @exponentialcms/codegen
+npm install -D github:se7enxweb/exponentialcms-codegen
+pnpm add -D github:se7enxweb/exponentialcms-codegen
+yarn add -D @exponentialcms/codegen@github:se7enxweb/exponentialcms-codegen
+bun add -d github:se7enxweb/exponentialcms-codegen
 ```
+
+Pin a commit for reproducible builds: `github:se7enxweb/exponentialcms-codegen#<commit>`. CI proves it on every push:
+`npm run test:install` installs the repository as a git dependency into an empty project and imports it.
 
 ## Runtimes
 

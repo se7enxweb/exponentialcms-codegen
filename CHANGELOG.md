@@ -2,6 +2,8 @@
 
 ## 1.0.0 (not released yet)
 
+- Updated: The package builds itself when it is installed from its GitHub repository (`prepare`), checked in CI by
+  installing it as a git dependency (`npm run test:install`).
 - Updated: documentation: guides (getting started, installation, configuration of every flag and option,
   authentication, errors and retries, caching, SSR/SSG/edge, languages, testing, security, performance,
   troubleshooting, FAQ, upgrading, maintainers, glossary, the Exponential background), deep dives on the command, the
