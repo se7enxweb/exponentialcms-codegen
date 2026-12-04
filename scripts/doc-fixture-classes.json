@@ -1,0 +1,193 @@
+{
+ "data": {
+  "siteaccess": {
+   "name": "site",
+   "languages": [
+    "eng-US",
+    "ger-DE"
+   ],
+   "schemaHash": "50c68965a5da"
+  },
+  "contentClasses": [
+   {
+    "identifier": "folder",
+    "typeName": "folder",
+    "name": "Folder",
+    "description": "A container for other content",
+    "container": true,
+    "fields": [
+     {
+      "identifier": "name",
+      "fieldName": "name_field",
+      "name": "Name",
+      "description": "",
+      "datatype": "ezstring",
+      "graphqlType": "String",
+      "mapped": true,
+      "required": true,
+      "translatable": true,
+      "searchable": true,
+      "options": []
+     },
+     {
+      "identifier": "short_description",
+      "fieldName": "short_description",
+      "name": "Summary",
+      "description": "",
+      "datatype": "ezxmltext",
+      "graphqlType": "RichText",
+      "mapped": true,
+      "required": false,
+      "translatable": true,
+      "searchable": true,
+      "options": []
+     }
+    ]
+   },
+   {
+    "identifier": "ng_article",
+    "typeName": "ng_article",
+    "name": "Article",
+    "description": "A news article",
+    "container": false,
+    "fields": [
+     {
+      "identifier": "title",
+      "fieldName": "title",
+      "name": "Title",
+      "description": "",
+      "datatype": "ezstring",
+      "graphqlType": "String",
+      "mapped": true,
+      "required": true,
+      "translatable": true,
+      "searchable": true,
+      "options": []
+     },
+     {
+      "identifier": "intro",
+      "fieldName": "intro",
+      "name": "Intro",
+      "description": "Shown in lists",
+      "datatype": "ezxmltext",
+      "graphqlType": "RichText",
+      "mapped": true,
+      "required": false,
+      "translatable": true,
+      "searchable": true,
+      "options": []
+     },
+     {
+      "identifier": "image",
+      "fieldName": "image",
+      "name": "Image",
+      "description": "",
+      "datatype": "ezimage",
+      "graphqlType": "Image",
+      "mapped": true,
+      "required": false,
+      "translatable": true,
+      "searchable": false,
+      "options": []
+     },
+     {
+      "identifier": "kind",
+      "fieldName": "kind",
+      "name": "Kind",
+      "description": "",
+      "datatype": "ezselection",
+      "graphqlType": "[SelectionOption!]!",
+      "mapped": true,
+      "required": false,
+      "translatable": true,
+      "searchable": true,
+      "options": [
+       {
+        "id": 0,
+        "name": "News"
+       },
+       {
+        "id": 1,
+        "name": "Opinion"
+       }
+      ]
+     },
+     {
+      "identifier": "related",
+      "fieldName": "related",
+      "name": "Related",
+      "description": "",
+      "datatype": "ezobjectrelationlist",
+      "graphqlType": "[Content!]!",
+      "mapped": true,
+      "required": false,
+      "translatable": false,
+      "searchable": false,
+      "options": []
+     },
+     {
+      "identifier": "reading_time",
+      "fieldName": "reading_time",
+      "name": "Reading time",
+      "description": "Minutes",
+      "datatype": "ezinteger",
+      "graphqlType": "Int",
+      "mapped": true,
+      "required": false,
+      "translatable": false,
+      "searchable": false,
+      "options": []
+     },
+     {
+      "identifier": "legacy_code",
+      "fieldName": "legacy_code",
+      "name": "Legacy code",
+      "description": "",
+      "datatype": "myoldtype",
+      "graphqlType": "String",
+      "mapped": false,
+      "required": false,
+      "translatable": true,
+      "searchable": false,
+      "options": []
+     }
+    ]
+   },
+   {
+    "identifier": "image",
+    "typeName": "image",
+    "name": "Image",
+    "description": "",
+    "container": false,
+    "fields": [
+     {
+      "identifier": "name",
+      "fieldName": "name_field",
+      "name": "Name",
+      "description": "",
+      "datatype": "ezstring",
+      "graphqlType": "String",
+      "mapped": true,
+      "required": true,
+      "translatable": true,
+      "searchable": true,
+      "options": []
+     },
+     {
+      "identifier": "image",
+      "fieldName": "image",
+      "name": "Image",
+      "description": "",
+      "datatype": "ezimage",
+      "graphqlType": "Image",
+      "mapped": true,
+      "required": true,
+      "translatable": false,
+      "searchable": false,
+      "options": []
+     }
+    ]
+   }
+  ]
+ }
+}

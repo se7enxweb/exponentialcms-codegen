@@ -1,87 +1,88 @@
 # @exponentialcms/codegen
 
 Generates TypeScript types for the content classes of an [Exponential](https://github.com/se7enxweb/exponential)
-siteaccess from its GraphQL API: one interface per class (its type in the schema), the map of classes, the facts of
-each field, and the typed field inputs of mutations.
+siteaccess from its GraphQL API: one interface per class, the union and map of classes, a type guard, the facts of
+every field, and the typed field inputs of mutations. A command and a library, no runtime dependencies.
 
-> Status: 1.0.0, not published yet.
+> Status: 1.0.0, not published to npm yet (see [installation](docs/installation.md)).
 
-## Use
+## 30-second quick start
 
 ```bash
 npm install --save-dev @exponentialcms/codegen
 npm install @exponentialcms/datatypes          # the value types the generated module imports
 
 EXPONENTIAL_API_KEY=expk_... npx exponential-codegen --url https://www.example.com --siteaccess site --out src/exponential.ts
+# wrote src/exponential.ts: 88 classes, schema 50c68965a5da
 ```
 
-The generator asks the root query `contentClasses` (Exponential 6.0.15 from 2026-12-03 on) together with
-`siteaccess { schemaHash }`. The list is the schema, so it is answered where introspection is allowed: signed-in
-requests by default. Sign in with a personal API key that has the scope `graphql:read` (`--api-key-env`, default
-`EXPONENTIAL_API_KEY`); never commit the key.
+```ts
+import { isClass, type AnyContent, type FieldInputsByClass, type ng_article } from './exponential.js';
 
-Without network access, or on an older kernel, write the summary on the server and generate from the file:
+type Teaser = Pick<ng_article, 'name' | 'url' | 'title'>;            // the answer of a query
+declare const items: AnyContent[];
+const articles = items.filter((c) => isClass(c, 'ng_article'));      // narrowed to ng_article[]
+const input: FieldInputsByClass['ng_article'] = { title: 'Hello' };  // what createContent writes
+```
+
+No site at hand? `npm run build && npm run examples` runs 11 examples against a mock site.
+
+## Features
+
+- **An interface per content class**, named and typed as the siteaccess's schema (naming styles `identifier`,
+  `pascal`, `map`), with the class and attribute names and descriptions as doc comments.
+- **`AnyContent`, `ContentByClass`, `ClassIdentifier` and `isClass()`** for relations and mixed lists.
+- **`CLASS_FIELDS`**: field name, datatype, required, translatable and selection options of every attribute, as
+  constants.
+- **`FieldInputsByClass`**: the values `createContent` writes, required where the class requires them, files left to
+  uploads.
+- **`SCHEMA_HASH` and `LANGUAGES`** to know when the types are stale.
+- **Two inputs**: the site (`contentClasses`, with a key) or a file (a recorded answer, or the server's
+  `exp:graphql:schema --format=summary`).
+- **`--check` for CI**: exit 1 when the file is not what the schema gives.
+- **Safe output**: deterministic, and server text can never become code.
+- **A library** (`fetchDescription`, `normalizeDescription`, `generate`, `typeScriptType`, `DESCRIPTION_QUERY`) for
+  build tools of your own.
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Node.js (command and library) | 20, 22, 24 | yes |
+| Bun, Deno (library) | current | no |
+| TypeScript (generated modules) | 5.x, `strict` | yes (examples and tests compile generated code) |
+| Exponential | `--url`: 6.0.15 (2026-12-03) and later; `--input` with a summary: kernels with `exp:graphql:schema --format=summary` | against fixtures and the mock |
+| `@exponentialcms/datatypes` | 1.x | type-level only |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, framework developers, operations and
+maintainers.
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | the first hour |
+| [Installation](docs/installation.md) | package managers and runtimes |
+| [Configuration](docs/configuration.md) | every flag and option, exit codes |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [The command line](docs/cli.md), [The generated module](docs/generated-module.md), [Type mapping](docs/type-mapping.md), [Names](docs/naming-and-types.md), [Regenerating](docs/regenerating.md) | deep dives |
+| [Authentication](docs/authentication.md), [Errors and retries](docs/errors-and-retries.md), [Caching](docs/caching.md), [SSR, SSG and the edge](docs/rendering-ssr-ssg-edge.md), [Languages](docs/i18n.md) | guides |
+| [Testing](docs/testing.md), [Security](docs/security.md), [Performance](docs/performance.md) | guides |
+| [Exponential background](docs/exponential-background.md) | the server this reads |
+| [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md) | help |
+| [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | policy and development |
+| [Examples](examples/README.md) | 11 runnable programs |
+
+## Development
 
 ```bash
-./console exp:graphql:schema --format=summary --siteaccess=site > summary.json     # on the server
-npx exponential-codegen --input summary.json --out src/exponential.ts
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run docs:check && npm run examples
 ```
 
-In CI, `--check` fails when the file is not what the schema gives (exit 1), so a changed class cannot go unnoticed.
-
-## What it writes
-
-```ts
-// Generated by @exponentialcms/codegen from https://www.example.com/api/graphql, siteaccess site, schema 19deb36636de.
-import type * as Exp from "@exponentialcms/datatypes";
-
-export const SCHEMA_HASH = "19deb36636de";
-
-/** Article (class ng_article) */
-export interface ng_article extends Exp.ContentBase {
-  __typename?: "ng_article";
-  classIdentifier: "ng_article";
-  title: string | null;
-  intro: Exp.RichText | null;
-  image: Exp.Image | null;
-  related: AnyContent[];
-}
-
-export type AnyContent = folder | ng_article | ...;
-export interface ContentByClass { folder: folder; ng_article: ng_article; ... }
-export function isClass<K extends ClassIdentifier>(content, identifier: K): content is ContentByClass[K];
-export const CLASS_FIELDS = { ng_article: { title: { field: "title", datatype: "ezstring", required: true, translatable: true }, ... } } as const;
-export interface FieldInputsByClass { ng_article: { title: Exp.FieldValueInputs["ezstring"]; related?: ...; } }
-```
-
-- Type and field names are those of the schema, in the naming style of the siteaccess (`identifier`, `pascal` or
-  `map`); a type name that is a reserved word of TypeScript gets the prefix `Content_`.
-- A field is `T | null` unless the schema says it is never null; lists are arrays.
-- A datatype of an extension the SDK has no type for is `unknown` (a `String` field stays `string`).
-- `FieldInputsByClass` lists what `createContent` writes: required fields are required, files (`ezimage`,
-  `ezbinaryfile`, `ezmedia`) are left out (they go as uploads). Use `Partial<...>` for `updateContent`.
-
-A query selects fields, so the result type of a query is a `Pick` of these interfaces:
-
-```ts
-import { isClass, type ng_article } from './exponential';
-type Teaser = Pick<ng_article, 'name' | 'url' | 'title'>;
-```
-
-## Options
-
-| Option | |
-|---|---|
-| `--url <site>` | the site or its `/api/graphql` end point |
-| `--siteaccess <name>` | sent as `X-Siteaccess` |
-| `--api-key-env <name>` | the variable holding the API key (default `EXPONENTIAL_API_KEY`) |
-| `--input <file>` | a `contentClasses` answer or the summary of `exp:graphql:schema --format=summary` |
-| `--out <file>` | where to write; standard output without it |
-| `--datatypes <module>` | the module of the value types (default `@exponentialcms/datatypes`) |
-| `--check` | compare instead of writing; exit 1 when it differs |
-
-The API: `fetchDescription()`, `normalizeDescription()`, `generate()`, `typeScriptType()`.
+See [docs/maintainers.md](docs/maintainers.md).
 
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
+See [LICENSE](LICENSE).

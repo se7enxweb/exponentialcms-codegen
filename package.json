@@ -2,7 +2,14 @@
   "name": "@exponentialcms/codegen",
   "version": "1.0.0",
   "description": "Generates TypeScript types for the content classes of an Exponential CMS siteaccess from its GraphQL API: an interface per class, the class map, the field facts and typed mutation inputs.",
-  "keywords": ["exponential", "exponential-cms", "graphql", "codegen", "typescript", "cms"],
+  "keywords": [
+    "exponential",
+    "exponential-cms",
+    "graphql",
+    "codegen",
+    "typescript",
+    "cms"
+  ],
   "homepage": "https://github.com/se7enxweb/exponentialcms-codegen#readme",
   "bugs": "https://github.com/se7enxweb/exponentialcms-codegen/issues",
   "repository": {
@@ -15,7 +22,9 @@
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/esm/index.d.ts",
-  "bin": { "exponential-codegen": "./dist/esm/cli.js" },
+  "bin": {
+    "exponential-codegen": "./dist/esm/cli.js"
+  },
   "exports": {
     ".": {
       "import": {
@@ -47,7 +56,10 @@
     "lint": "eslint .",
     "pretest": "node scripts/clean.mjs build-test && tsc -p tsconfig.test.json",
     "test": "node scripts/run-tests.mjs build-test/test",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "docs:api": "node scripts/api-docs.mjs",
+    "docs:check": "node scripts/api-docs.mjs --check && node scripts/clean.mjs build-docs && node scripts/doc-fixture.mjs && node scripts/check-doc-blocks.mjs",
+    "examples": "node scripts/clean.mjs build-examples && tsc -p tsconfig.examples.json && node scripts/run-examples.mjs"
   },
   "publishConfig": {
     "access": "public"

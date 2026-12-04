@@ -4,7 +4,30 @@
  * answer of the root query `contentClasses` (or the summary of `exp:graphql:schema --format=summary`).
  */
 
-/** An attribute as `contentClasses` describes it. */
+/**
+ * An attribute of a content class as `contentClasses` describes it (or as the summary of
+ * `exp:graphql:schema --format=summary` does, after {@link normalizeDescription}). `identifier` is the attribute
+ * identifier of the administration, `fieldName` the name of its field in the schema (they differ in the naming style
+ * `pascal`, and for attributes named like a field of `Content`, which get the suffix `_field`).
+ *
+ * @example
+ * ```ts
+ * import type { ClassFieldDescription } from '@exponentialcms/codegen';
+ *
+ * const title: ClassFieldDescription = {
+ *   identifier: 'title',
+ *   fieldName: 'title',
+ *   name: 'Title',
+ *   datatype: 'ezstring',
+ *   graphqlType: 'String',
+ *   mapped: true,
+ *   required: true,
+ *   translatable: true,
+ *   searchable: true,
+ *   options: [],
+ * };
+ * ```
+ */
 export interface ClassFieldDescription {
   identifier: string;
   fieldName: string;
@@ -19,7 +42,23 @@ export interface ClassFieldDescription {
   options?: { id: number; name: string | null }[];
 }
 
-/** A class as `contentClasses` describes it. */
+/**
+ * A content class as `contentClasses` describes it: its identifier, the name of its type in the schema
+ * (`typeName`), and its fields.
+ *
+ * @example
+ * ```ts
+ * import type { ClassDescription } from '@exponentialcms/codegen';
+ *
+ * const folder: ClassDescription = {
+ *   identifier: 'folder',
+ *   typeName: 'folder',
+ *   name: 'Folder',
+ *   container: true,
+ *   fields: [{ identifier: 'name', fieldName: 'name_field', datatype: 'ezstring', graphqlType: 'String', required: true }],
+ * };
+ * ```
+ */
 export interface ClassDescription {
   identifier: string;
   typeName: string;
@@ -29,6 +68,25 @@ export interface ClassDescription {
   fields: ClassFieldDescription[];
 }
 
+/**
+ * Everything the generator needs: the classes, and where they came from. `schemaHash`, `siteaccess` and
+ * `languages` are present when the input had them (a `contentClasses` answer has all three; a summary only the hash).
+ * `source` names the end point or file in the banner of the generated module.
+ *
+ * @example
+ * ```ts
+ * import { generate, type SchemaDescription } from '@exponentialcms/codegen';
+ *
+ * const handMade: SchemaDescription = {
+ *   classes: [{ identifier: 'note', typeName: 'note', fields: [{ identifier: 'body', fieldName: 'body', datatype: 'eztext', graphqlType: 'String' }] }],
+ *   schemaHash: '0123456789ab',
+ *   siteaccess: 'site',
+ *   languages: ['eng-US'],
+ *   source: 'a hand-made description',
+ * };
+ * const code = generate(handMade);
+ * ```
+ */
 export interface SchemaDescription {
   classes: ClassDescription[];
   schemaHash?: string;
@@ -37,6 +95,20 @@ export interface SchemaDescription {
   source?: string;
 }
 
+/**
+ * Options of {@link generate}.
+ *
+ * @example
+ * ```ts
+ * import { generate, type GenerateOptions } from '@exponentialcms/codegen';
+ *
+ * const options: GenerateOptions = {
+ *   datatypesModule: '@exponentialcms/datatypes', // where the value types (Image, RichText ...) come from
+ *   banner: 'Types of www.example.com',            // the first comment line
+ * };
+ * const code = generate(description, options);
+ * ```
+ */
 export interface GenerateOptions {
   /** The module the value types come from (default @exponentialcms/datatypes). */
   datatypesModule?: string;
@@ -44,7 +116,28 @@ export interface GenerateOptions {
   banner?: string;
 }
 
-/** Reads `exp:graphql:schema --format=summary` (classes: identifier, type, fields: attribute, field, ...) too. */
+/**
+ * Reads a description of the content classes from either input format into a {@link SchemaDescription}:
+ * a `contentClasses` answer (with or without its `data` envelope: `siteaccess`, `contentClasses`, fields with
+ * `identifier`/`fieldName`) or the summary of `./console exp:graphql:schema --format=summary` (`schemaHash`,
+ * `classes`, fields with `attribute`/`field`). Unknown keys are ignored; booleans and strings of the wrong type are
+ * left out.
+ *
+ * @param input - The parsed JSON.
+ * @returns The description, without `source` (set it yourself to name the input in the banner).
+ * @throws TypeError when the input is not an object, has no class list, or a class or field lacks its identifier,
+ * type name, field name or datatype.
+ *
+ * @example
+ * ```ts
+ * import { readFile } from 'node:fs/promises';
+ * import { normalizeDescription } from '@exponentialcms/codegen';
+ *
+ * const parsed = normalizeDescription(JSON.parse(await readFile('summary.json', 'utf8')));
+ * parsed.source = 'summary.json';
+ * console.log(parsed.classes.length, parsed.schemaHash);
+ * ```
+ */
 export function normalizeDescription(input: unknown): SchemaDescription {
   const root = isRecord(input) && isRecord(input['data']) ? input['data'] : input;
   if (!isRecord(root)) {
@@ -132,7 +225,27 @@ const RESERVED = new Set([
   'Exp', 'FieldInputsByClass', 'LANGUAGES', 'isClass',
 ]);
 
-/** A TypeScript type for a GraphQL type reference ([Tag!]!, Image, String). */
+/**
+ * The TypeScript type of a GraphQL type reference: `String`/`ID` are `string`, `Int`/`Float` are `number`,
+ * `Boolean` is `boolean`, `Content` is `contentType`, a value type of `@exponentialcms/datatypes` is `<ns>.<name>`,
+ * any other named type is `unknown`; a nullable type adds `| null`, a list becomes an array. A missing reference is
+ * `string | null` (the field's text).
+ *
+ * @param graphqlType - A reference such as `[Tag!]!`, `Image` or `String`.
+ * @param contentType - The name used for `Content` (default `AnyContent`).
+ * @param ns - The namespace of the value types (default `Exp`).
+ * @throws TypeError when the reference does not parse.
+ *
+ * @example
+ * ```ts
+ * import { typeScriptType } from '@exponentialcms/codegen';
+ *
+ * typeScriptType('String');              // 'string | null'
+ * typeScriptType('[SelectionOption!]!'); // 'Exp.SelectionOption[]'
+ * typeScriptType('[Content!]!');         // 'AnyContent[]'
+ * typeScriptType('Layout');              // 'unknown | null'
+ * ```
+ */
 export function typeScriptType(graphqlType: string | null | undefined, contentType = 'AnyContent', ns = 'Exp'): string {
   if (!graphqlType) {
     return 'string | null';
@@ -211,7 +324,26 @@ function comment(lines: (string | undefined)[], indent = ''): string {
   return `${indent}/** ${text.join(' — ')} */\n`;
 }
 
-/** The TypeScript module of a schema description. */
+/**
+ * The TypeScript module of a schema description: a banner, `import type * as Exp` of the value types, `SCHEMA_HASH`,
+ * `LANGUAGES` (when known), one interface per class extending `Exp.ContentBase`, `AnyContent`, `ContentByClass`,
+ * `ClassIdentifier`, `isClass()`, `CLASS_FIELDS` and `FieldInputsByClass`. The output is deterministic: the same
+ * description gives the same text, byte for byte, which is what `--check` relies on.
+ *
+ * @param description - From {@link fetchDescription} or {@link normalizeDescription}.
+ * @param options - See {@link GenerateOptions}.
+ * @returns The module's source text, ending in a newline.
+ * @throws TypeError when a field's `graphqlType` does not parse.
+ *
+ * @example
+ * ```ts
+ * import { writeFile } from 'node:fs/promises';
+ * import { fetchDescription, generate } from '@exponentialcms/codegen';
+ *
+ * const fetched = await fetchDescription({ url: 'https://www.example.com', siteaccess: 'site', apiKey: process.env['EXPONENTIAL_API_KEY'] ?? '' });
+ * await writeFile('src/exponential.ts', generate(fetched));
+ * ```
+ */
 export function generate(description: SchemaDescription, options: GenerateOptions = {}): string {
   const module = options.datatypesModule ?? '@exponentialcms/datatypes';
   const used = new Set<string>();

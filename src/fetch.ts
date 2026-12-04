@@ -2,6 +2,22 @@
 
 import { normalizeDescription, type SchemaDescription } from './generate.js';
 
+/**
+ * The query {@link fetchDescription} sends: `siteaccess { name languages schemaHash }` and every field of
+ * `contentClasses`. Send it with a client of your own to record a fixture or add retries.
+ *
+ * @example
+ * ```ts
+ * import { DESCRIPTION_QUERY, normalizeDescription } from '@exponentialcms/codegen';
+ *
+ * const response = await fetch('https://www.example.com/api/graphql', {
+ *   method: 'POST',
+ *   headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env['EXPONENTIAL_API_KEY'] ?? ''}` },
+ *   body: JSON.stringify({ query: DESCRIPTION_QUERY }),
+ * });
+ * const fromSite = normalizeDescription(await response.json());
+ * ```
+ */
 export const DESCRIPTION_QUERY = `query ExponentialCodegen {
   siteaccess { name languages schemaHash }
   contentClasses {
@@ -10,6 +26,21 @@ export const DESCRIPTION_QUERY = `query ExponentialCodegen {
   }
 }`;
 
+/**
+ * Options of {@link fetchDescription}.
+ *
+ * @example
+ * ```ts
+ * import type { FetchDescriptionOptions } from '@exponentialcms/codegen';
+ *
+ * const options: FetchDescriptionOptions = {
+ *   url: 'https://www.example.com',                       // or https://www.example.com/api/graphql
+ *   siteaccess: 'site',                                    // X-Siteaccess
+ *   apiKey: process.env['EXPONENTIAL_API_KEY'] ?? '',     // a key with graphql:read
+ *   fetch: globalThis.fetch,                               // your own fetch (tests, proxies)
+ * };
+ * ```
+ */
 export interface FetchDescriptionOptions {
   /** The site (https://www.example.com) or the end point (.../api/graphql). */
   url: string;
@@ -19,6 +50,29 @@ export interface FetchDescriptionOptions {
   fetch?: (input: string, init: RequestInit) => Promise<Response>;
 }
 
+/**
+ * Reads the description of the content classes from a site: one `POST` of {@link DESCRIPTION_QUERY} to
+ * `/api/graphql`, with `X-Siteaccess` and the key as `Authorization: Bearer` when given. No retries and no timeout:
+ * wrap it, or pass a `fetch` that has them.
+ *
+ * @param options - See {@link FetchDescriptionOptions}.
+ * @returns The description, with `source` set to the end point.
+ * @throws Error when the answer is not JSON (`<endpoint> answered <status> without JSON`) or has GraphQL errors
+ * (`<endpoint>: <CODE> <message>`, with a hint for `INTROSPECTION_DISABLED` and `VALIDATION`); the runtime's error
+ * when the network fails; TypeError when the answer is not a description.
+ *
+ * @example
+ * ```ts
+ * import { fetchDescription } from '@exponentialcms/codegen';
+ *
+ * const fetched = await fetchDescription({
+ *   url: 'https://www.example.com',
+ *   siteaccess: 'site',
+ *   apiKey: process.env['EXPONENTIAL_API_KEY'] ?? '',
+ * });
+ * console.log(`${fetched.classes.length} classes, schema ${fetched.schemaHash ?? 'unknown'}`);
+ * ```
+ */
 export async function fetchDescription(options: FetchDescriptionOptions): Promise<SchemaDescription> {
   const base = options.url.replace(/\/+$/, '');
   const endpoint = /\/api\/graphql$/.test(base) ? base : `${base}/api/graphql`;
