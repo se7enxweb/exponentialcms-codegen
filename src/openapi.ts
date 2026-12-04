@@ -338,8 +338,14 @@ function client(document: OpenApiDocument): string[] {
   const server = document.servers?.[0]?.url ?? '';
   out.push('/** An error answer of the API (application/problem+json, RFC 9457). */');
   out.push('export class ExponentialApiError extends Error {');
-  out.push('  constructor(readonly status: number, readonly problem: Problem | null, readonly url: string) {');
+  out.push('  readonly status: number;');
+  out.push('  readonly problem: Problem | null;');
+  out.push('  readonly url: string;');
+  out.push('  constructor(status: number, problem: Problem | null, url: string) {');
   out.push('    super(problem?.detail ?? problem?.title ?? `HTTP ${status} from ${url}`);');
+  out.push('    this.status = status;');
+  out.push('    this.problem = problem;');
+  out.push('    this.url = url;');
   out.push("    this.name = 'ExponentialApiError';");
   out.push('  }');
   out.push('}');

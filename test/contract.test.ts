@@ -11,13 +11,15 @@ const text = (name: string): Promise<string> => readFile(new URL(`../../test/fix
 /** The type errors of generated modules and a file using them, checked together in strict mode. */
 async function typeErrors(files: Record<string, string>): Promise<string[]> {
   const dir = await mkdtemp(join(tmpdir(), 'exp-codegen-'));
+  // an ES module project, as Vite and Astro make
+  await writeFile(join(dir, 'package.json'), '{"type":"module"}');
   const names: string[] = [];
   for (const [name, code] of Object.entries(files)) {
     await writeFile(join(dir, name), code);
     names.push(join(dir, name));
   }
   const program = ts.createProgram(names, {
-    strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true, noUnusedLocals: true, noUnusedParameters: true,
+    strict: true, erasableSyntaxOnly: true, verbatimModuleSyntax: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true, noUnusedLocals: true, noUnusedParameters: true,
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
     lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], noEmit: true, types: [],
   });
