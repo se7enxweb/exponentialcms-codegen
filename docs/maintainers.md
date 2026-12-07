@@ -62,6 +62,16 @@ shared host, run builds niced and one at a time.
 demand: lint, typecheck, test, build, docs:check, examples, `npm pack --dry-run`. A pull request is mergeable only when
 all three are green.
 
+Job `runtimes` (the shared `runtimes.yml`) runs `test/runtime/cases.mjs` in Node.js, Bun, Deno and workerd against an
+echo server. The cases import a committed fixture in `test/runtime/fixtures/`: the module the generator writes from
+`test/fixtures/content-classes.json`, its compiled JavaScript, and the recorded answer with the expected text. After
+a change to the generator's output, rebuild and rewrite it, then commit the three files:
+
+```bash
+npm run build && node scripts/runtime-fixture.mjs
+node scripts/runtime-fixture.mjs --check   # what npm test also checks
+```
+
 ## Documentation rules
 
 - Every export of `src/index.ts` has a TSDoc summary and an `@example` with a ` ```ts ` block (enforced).
