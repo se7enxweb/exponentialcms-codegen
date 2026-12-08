@@ -19,6 +19,13 @@ to npm; everything since the start of the package is listed here.
   GitHub and npm both detect the licenses.
 - Added: CONTRIBUTING.md, and the release workflow: a tag `v<version>` on main publishes the package to npm with
   provenance after the release gates (metadata, license, docs, npm pack contents, publint, Are the types wrong?).
+- Added: `--openapi <url|file>` and `generateFromOpenApi()`: a self-contained module from the OpenAPI 3.1 document an
+  Exponential site serves (`/api/openapi.json`): every component schema as a type, the `Content` union, the class map,
+  and a typed REST client (`createContentApi`, one method per operation, problem errors, schema drift callback);
+  `--types-only` for the value types alone.
+- Added: `--sdl <url|file>`, `generateFromSdl()` and `parseSdl()`: types and typed GraphQL documents per class from the
+  GraphQL schema (`/api/graphql/schema.graphql`), without a GraphQL library; the hash from `X-GraphQL-Schema` or the
+  `.sha` file of `exp:graphql:schema:export`.
 - Updated: The package builds itself when it is installed from its GitHub repository (`prepare`), checked in CI by
   installing it as a git dependency (`npm run test:install`).
 - Updated: documentation: guides (getting started, installation, configuration of every flag and option,

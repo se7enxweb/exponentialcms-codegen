@@ -2,10 +2,12 @@
 
 [![CI](https://github.com/se7enxweb/exponentialcms-codegen/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-codegen/actions/workflows/ci.yml) [![License: MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later](https://img.shields.io/badge/license-MIT%20OR%20LGPL--2.1--or--later%20OR%20GPL--2.0--or--later-blue)](LICENSING.md)
 
-Generates TypeScript types for the content classes of an [Exponential](https://github.com/se7enxweb/exponential)
-siteaccess from its GraphQL API, for developers who query Exponential from TypeScript and want the compiler to know
-their content model: one interface per class, the union and map of classes, a type guard, the facts of every field,
-and the typed field inputs of mutations. A command (`exponential-codegen`) and a library, no runtime dependencies.
+Generates TypeScript from the contract an [Exponential](https://github.com/se7enxweb/exponential) siteaccess serves,
+for developers who query Exponential from TypeScript and want the compiler to know their content model: its OpenAPI
+3.1 document (`--openapi`: the value types and a typed REST client), its GraphQL schema (`--sdl`), or the
+`contentClasses` of its GraphQL API (`--url`: one interface per class, the union and map of classes, a type guard, the
+facts of every field, and the typed field inputs of mutations). The server owns the contract; this package never
+defines a content shape itself. A command (`exponential-codegen`) and a library, no runtime dependencies.
 
 > New here? The [5-minute Hello World](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md) runs Exponential 6 in a container and puts a typed query on a page.
 
@@ -41,6 +43,49 @@ const input: FieldInputsByClass['ng_article'] = { title: 'Hello' };  // what cre
 ```
 
 No site at hand? `npm run build && npm run examples` runs 11 examples against a mock site.
+
+## From the server's contract: OpenAPI 3.1 or GraphQL SDL
+
+Exponential 6.0.15 serves both formats, generated from its content classes with a hash
+(`/api/openapi.json`, `/api/graphql/schema.graphql`). Generate a self-contained module, no runtime dependency:
+
+```bash
+# types for every class and value type, the Content union, and a typed REST client (createContentApi)
+EXPONENTIAL_API_KEY=expk_... npx exponential-codegen --openapi https://www.example.com/api/openapi.json --out src/exponential.ts
+# types and typed GraphQL documents per class (<type>ByNode, <type>ByContentId) for client.request()
+EXPONENTIAL_API_KEY=expk_... npx exponential-codegen --sdl https://www.example.com/api/graphql/schema.graphql --out src/exponential-graphql.ts
+# from files the server exported (./console exp:api:openapi:export, exp:graphql:schema:export)
+npx exponential-codegen --openapi openapi.json --out src/exponential.ts
+npx exponential-codegen --openapi openapi.json --out src/exponential.ts --check   # CI: exit 1 when stale
+```
+
+The generated client warns through `onSchemaDrift` when the server's `X-Exponential-Schema` differs from the
+`SCHEMA_HASH` it was generated from. See the kernel's guide `doc/eng-us/headless/rest-and-openapi.md`.
+
+### Feature sets: every method, request bodies, a module per set
+
+The operations the kernel's feature sets add to the contract (health, services, ... see the kernel's guide
+`doc/eng-us/headless/feature-sets.md`) become methods of the same client, whatever their HTTP method: a write
+(`POST`, `PUT`, `PATCH`, `DELETE`) takes the properties of its JSON body as named parameters next to its path
+parameters, and sends only those as the body. A list in a query parameter is sent comma separated.
+
+```bash
+# index.ts (everything) and one module per feature set: health.ts, services.ts ...
+npx exponential-codegen --openapi exponential-operations.openapi.json --split-by-set --out src/api
+```
+
+Each module exports `create<Set>Api()` (`createHealthApi()` in `health.ts`) with only the methods of its set. The
+library does the same:
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import { generateSplitBySet, type OpenApiDocument } from '@exponentialcms/codegen';
+
+const document = JSON.parse(await readFile('exponential-operations.openapi.json', 'utf8')) as OpenApiDocument;
+for (const [name, code] of Object.entries(generateSplitBySet(document))) {
+  await writeFile(`src/api/${name}`, code);
+}
+```
 
 ## Features
 
