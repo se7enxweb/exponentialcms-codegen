@@ -13,9 +13,6 @@ defines a content shape itself. A command (`exponential-codegen`) and a library,
 
 ## Install
 
-> Not on npm yet: until the first release, install from GitHub:
-> `npm i -D github:se7enxweb/exponentialcms-codegen` (see [installation](docs/installation.md)).
-
 ```bash
 npm i @exponentialcms/codegen --save-dev
 npm i @exponentialcms/datatypes          # the value types the generated module imports (1.x)
