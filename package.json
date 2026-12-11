@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/codegen",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Generates TypeScript types for the content classes of an Exponential CMS siteaccess from its GraphQL API: an interface per class, the class map, the field facts and typed mutation inputs.",
   "keywords": [
     "exponential",
